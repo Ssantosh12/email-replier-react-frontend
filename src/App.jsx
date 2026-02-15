@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import './App.css'
-import { Box, Button, CircularProgress, Container, FormControl, Input, InputLabel, MenuItem, Select, TextField, Typography } from '@mui/material';
+import { Box, Button, CircularProgress, Container, FormControl, InputLabel, MenuItem, Select, TextField, Typography } from '@mui/material';
 import axios from 'axios';
 
 function App() {
@@ -14,13 +14,14 @@ function App() {
     setLoading(true);
     setError('');
     try {
-      const response = await axios.post("http://localhost:8080/api/email/generate", {
-       emailContent,
-       tone 
+      const API_BASE = import.meta.env.VITE_API_BASE || '/api';
+      const response = await axios.post(`${API_BASE}/email/generate`, {
+        emailContent,
+        tone
       });
       setGeneratedReply(typeof response.data === 'string' ? response.data : JSON.stringify(response.data));
     } catch (error) {
-      setError('Failed to generate eamil reply. Please try again');
+      setError('Failed to generate email reply. Please try again');
       console.error(error);
     } finally {
       setLoading(false);
@@ -88,7 +89,14 @@ function App() {
         <Button
           variant='outlined'
           sx={{ mt: 2 }}
-          onClick={() => navigator.clipboard.writeText(generatedReply)}>
+          onClick={async () => {
+            try {
+              await navigator.clipboard.writeText(generatedReply || '');
+            } catch (err) {
+              console.error('Clipboard write failed', err);
+              setError('Failed to copy to clipboard');
+            }
+          }}>
             Copy to Clipboard
         </Button>
        </Box> 
